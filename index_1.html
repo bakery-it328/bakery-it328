@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Bakery Network Tour</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&amp;family=DM+Sans:wght@400;500;700&amp;family=DM+Mono:wght@400;500&amp;amp;display=swap" rel="stylesheet"/>
+<style>
+/* Layout idea: one long reading column, each networking concept = a band with a "where in our code" strip; one live simulator in the middle. */
+:root {
+  --bg: #eef0e6;
+  --surface: #fbfbf6;
+  --ink: #232a17;
+  --muted: #5d664c;
+  --olive: #66722a;
+  --olive-ink: #ffffff;
+  --rose: #a9566a;
+  --line: #d3d7c3;
+  --code-bg: #e4e8d6;
+  --ok: #2f6b3a;
+  --bad: #a3362f;
+  --display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171b10; --surface: #20261a; --ink: #e9edd9; --muted: #a2ac8d;
+    --olive: #a3b450; --olive-ink: #1a200d; --rose: #e08a9d; --line: #36402a;
+    --code-bg: #2a3120; --ok: #8fcf9b; --bad: #f08b83; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171b10; --surface: #20261a; --ink: #e9edd9; --muted: #a2ac8d;
+  --olive: #a3b450; --olive-ink: #1a200d; --rose: #e08a9d; --line: #36402a;
+  --code-bg: #2a3120; --ok: #8fcf9b; --bad: #f08b83; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); line-height: 1.6; font-size: 17px; }
+a { color: var(--olive); }
+code, .mono { font-family: var(--mono); font-size: .88em; direction: ltr; unicode-bidi: isolate; }
+code { background: var(--code-bg); padding: .08em .35em; border-radius: 4px; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+header.top { background: var(--olive); color: var(--olive-ink); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; flex-wrap: wrap; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 1.1rem; letter-spacing: .01em; }
+.brand small { font-family: var(--body); font-weight: 400; opacity: .85; margin-inline-start: 8px; }
+.hero { padding: 28px 0 44px; }
+.hero h1 { font-family: var(--display); font-size: clamp(2rem, 5.4vw, 3.4rem); line-height: 1.08; margin: 0 0 14px; max-width: 18ch; text-wrap: balance; }
+.hero p { max-width: 58ch; margin: 0; font-size: 1.12rem; opacity: .96; }
+
+nav.toc { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+nav.toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; }
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--ink); font-size: .9rem; padding: 6px 12px; border-radius: 999px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--code-bg); outline: none; }
+
+section.concept { padding: 52px 0 8px; }
+section.concept .num { font-family: var(--mono); color: var(--rose); font-size: .85rem; letter-spacing: .06em; }
+section.concept h2 { font-family: var(--display); font-size: clamp(1.5rem, 3.6vw, 2.1rem); margin: 4px 0 12px; line-height: 1.15; text-wrap: balance; }
+section.concept p { max-width: 68ch; margin: 0 0 14px; }
+.where { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; border-inline-start: 4px solid var(--olive); background: var(--surface); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 18px 0; max-width: 68ch; font-size: .95rem; }
+.where b { color: var(--olive); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: .92rem; }
+th, td { text-align: start; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+
+
+@media (max-width: 720px) {
+  .tablewrap { border: 0; background: transparent; overflow: visible; }
+  table, thead, tbody, tr, td { display: block; min-width: 0; width: 100%; }
+  thead { position: absolute; left: -9999px; }
+  tr { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px 4px; margin-bottom: 12px; }
+  td { border-bottom: 0; padding: 8px 14px; }
+  td::before { content: attr(data-label); display: block; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  td code { white-space: normal; word-break: break-word; }
+}
+svg.diagram { width: 100%; height: auto; max-width: 760px; display: block; margin: 8px 0 4px; }
+svg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+svg .srv { fill: var(--olive); }
+svg .t { fill: var(--ink); font-family: var(--body); font-size: 15px; }
+svg .ts { fill: var(--muted); font-family: var(--mono); font-size: 12px; }
+svg .tw { fill: var(--olive-ink); font-family: var(--display); font-size: 17px; font-weight: 700; }
+svg .ln { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg .ln2 { stroke: var(--rose); stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+
+.live { text-align: center; padding: 34px 20px; background: var(--olive); color: var(--olive-ink); border: 0; }
+section.concept .live .num { color: var(--olive-ink); opacity: .85; letter-spacing: .14em; }
+.live h2 { margin: 6px 0 12px; }
+section.concept .live p { margin: 0 auto; max-width: 56ch; text-align: center; }
+section.cta { padding-bottom: 8px; }
+/* simulator */
+.sim { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+@media (max-width: 720px) { .sim { grid-template-columns: 1fr; } }
+.client h3 { margin: 0 0 4px; font-family: var(--display); font-size: 1.05rem; }
+.stock { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 6px; }
+.stock li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; background: var(--bg); border-radius: 8px; }
+.stock .n { font-family: var(--mono); font-weight: 500; }
+.stock li.flash { animation: flash .9s ease-out; }
+@keyframes flash { from { background: var(--olive); color: var(--olive-ink); } to { background: var(--bg); } }
+@media (prefers-reduced-motion: reduce) { .stock li.flash { animation: none; } }
+.ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ctrl select, .ctrl input { font: inherit; font-size: .92rem; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.ctrl input { width: 64px; }
+.btn { font: inherit; font-size: .92rem; font-weight: 700; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; background: var(--olive); color: var(--olive-ink); }
+.btn.alt { background: var(--rose); color: #fff; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible, select:focus-visible, input:focus-visible, .myorders { margin: 10px 0 0; font-size: .88rem; color: var(--muted); min-height: 1.4em; }
+.log { margin-top: 16px; background: #1b2013; color: #dfe6c8; border-radius: 12px; padding: 14px 16px; font-family: var(--mono); font-size: .8rem; line-height: 1.7; min-height: 190px; max-height: 320px; overflow: auto; direction: ltr; text-align: left; }
+.log .hd { color: #8d986f; display: block; margin-bottom: 6px; }
+.log .c2s { color: #f0b2c0; }
+.log .s2c { color: #c7dd78; }
+.log .push { color: #8fd3e0; }
+.log .err { color: #ff9d94; }
+.log div { white-space: pre-wrap; word-break: break-word; }
+.hint { font-size: .9rem; color: var(--muted); margin-top: 8px; }
+
+.team { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.team .card h3 { margin: 0 0 4px; font-family: var(--display); }
+.team .role { color: var(--muted); font-size: .92rem; margin: 0; }
+footer { margin-top: 64px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .92rem; }
+</style>
+</head>
+<body>
+<header class="top">
+<div class="wrap">
+<div class="bar">
+<div class="brand">Online Bakery &amp; Snack Ordering <small>IT328 · Network Principles</small></div>
+</div>
+<div class="hero">
+<h1>How our bakery app talks over the network</h1>
+<p>One server, several clients, one text line per message. A short tour of the networking ideas behind our finished ordering system, and the messages it sends.</p>
+</div>
+</div>
+</header>
+<nav aria-label="Sections" class="toc">
+<div class="wrap">
+<a href="#architecture"><span>Client–server</span></a>
+<a href="#sockets"><span>Sockets &amp; TCP</span></a>
+<a href="#threads"><span>Threads</span></a>
+<a href="#protocol"><span>Protocol</span></a>
+<a href="#sync"><span>Shared state</span></a>
+</div>
+</nav>
+<main class="wrap">
+<section class="concept" id="architecture">
+<div class="num">01</div>
+<h2>Client–server architecture</h2>
+<p>The menu, the stock and every order live in one place: the server. Each customer runs a client window that only shows screens and sends requests, so every client sees the same stock.</p>
+<svg aria-label="Several clients connected to one server" class="diagram" role="img" viewbox="0 0 760 235">
+<rect class="box" height="54" rx="10" width="150" x="20" y="20"></rect><text class="t" text-anchor="middle" x="95" y="52">Client A</text>
+<rect class="box" height="54" rx="10" width="150" x="20" y="90"></rect><text class="t" text-anchor="middle" x="95" y="122">Client B</text>
+<rect class="box" height="54" rx="10" width="150" x="20" y="160"></rect><text class="t" text-anchor="middle" x="95" y="192">Client C</text>
+<rect class="srv" height="130" rx="14" width="240" x="500" y="60"></rect>
+<text class="tw" text-anchor="middle" x="620" y="118">BakeryServer</text>
+<text class="tw" style="font-size:13px;font-weight:500" text-anchor="middle" x="620" y="144">Menu · Stock · Orders</text>
+<path class="ln" d="M170 47 L500 105"></path><path class="ln" d="M170 117 L500 125"></path><path class="ln" d="M170 187 L500 148"></path>
+</svg>
+</section>
+<section class="concept" id="sockets">
+<div class="num">02</div>
+<h2>Sockets and TCP</h2>
+<p>Clients open a TCP socket to the server on port 9090. TCP delivers data reliably and in order. Every message is one line of text.</p>
+</section>
+<section class="concept" id="threads">
+<div class="num">03</div>
+<h2>Threads on both sides</h2>
+<p><b>Server:</b> every connected client gets its own thread, so one slow client never blocks the others.</p>
+<p><b>Client:</b> the server can send a stock update at any moment, so each client keeps a thread that is always listening. Replies to its own requests and stock updates are kept apart.</p>
+</section>
+<section class="concept" id="protocol">
+<div class="num">04</div>
+<h2>One protocol for everyone</h2>
+<p>All clients and the server speak the same short messages. Three separators, used the same way everywhere: <code>|</code> between fields, <code>;</code> between records, <code>:</code> inside a record.</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Client sends</th><th>Server replies</th><th><span>Meaning</span></th></tr></thead>
+<tbody>
+<tr><td data-label="Client sends"><code>CONNECT|dana</code></td><td data-label="Server replies"><code>CONNECTED|dana</code></td><td data-label="Meaning"><span>Log in with a unique username</span></td></tr>
+<tr><td data-label="Client sends"><code>ITEMS|Cookies</code></td><td data-label="Server replies"><code>ITEMS|Cookies|Oat Cookie:1.75:25;…</code></td><td data-label="Meaning"><span>Items of a category: name:price:stock</span></td></tr>
+<tr><td data-label="Client sends"><code>STOCK</code></td><td data-label="Server replies"><code>STOCK|Sugar Donut:20;…</code></td><td data-label="Meaning"><span>Current stock of every item</span></td></tr>
+<tr><td data-label="Client sends"><code>ORDER|Sugar Donut:2;Oat Cookie:1</code></td><td data-label="Server replies"><code>ORDER_RECEIVED|time|Sugar Donut:2;Oat Cookie:1</code></td><td data-label="Meaning"><span>Place an order; <code>time</code> is the order's id</span></td></tr>
+<tr><td data-label="Client sends"><code>MYORDERS</code></td><td data-label="Server replies"><code>ORDERS|time|status|total|items|time|…</code></td><td data-label="Meaning"><span>My orders, newest first, 4 fields each</span></td></tr>
+<tr><td data-label="Client sends"><code>CANCEL|time</code></td><td data-label="Server replies"><code>CANCELLED|time</code></td><td data-label="Meaning"><span>Cancel a confirmed order; stock is restored</span></td></tr>
+<tr><td data-label="Client sends"><span>(nothing; server pushes)</span></td><td data-label="Server replies"><code>STOCK|Name:stock;…</code></td><td data-label="Meaning"><span>Sent to every client after each order or cancel</span></td></tr>
+<tr><td data-label="Client sends"><span>any bad request</span></td><td data-label="Server replies"><code>ERROR|code|message</code></td><td data-label="Meaning"><span>e.g. OUT_OF_STOCK, ORDER_NOT_FOUND, ALREADY_CANCELLED</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="concept" id="sync">
+<div class="num">05</div>
+<h2>Shared stock and orders</h2>
+<p>Many clients use the same stock and the same orders at once, so the server keeps them consistent.</p>
+<div class="grid2">
+<div class="card"><b>Every order has a unique id</b>
+<p style="margin:8px 0 0">The order time is its id, and no two orders share one.</p>
+</div>
+<div class="card"><b>An order is all or nothing</b>
+<p style="margin:8px 0 0">If one item lacks stock, the server answers <code>OUT_OF_STOCK</code> and changes nothing.</p>
+</div>
+<div class="card"><b>Cancelling gives the stock back once</b>
+<p style="margin:8px 0 0">A second cancel gets <code>ALREADY_CANCELLED</code>.</p>
+</div>
+<div class="card"><b>Everyone sees the new stock</b>
+<p style="margin:8px 0 0">After every order or cancel, the server pushes the stock to all clients.</p>
+</div>
+</div>
+</section>
+<section class="concept cta" id="live">
+<div class="card live">
+<div class="num"><span>BOOTH 48</span></div>
+<h2>Come and see it live</h2>
+<p>We would love to show you the system at work. Visit us at Booth 48 and we will start the live demo for you.</p>
+</div>
+</section>
+</main>
+</body>
+</html>
